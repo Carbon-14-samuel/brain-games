@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>慢下来</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:sans-serif;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:20px}
+.box{max-width:400px;width:100%;text-align:center}
+.t{font-size:22px;font-weight:700;margin-bottom:4px}
+.s{font-size:13px;color:rgba(255,255,255,.6);margin-bottom:16px}
+.st{display:flex;gap:10px;margin-bottom:20px}
+.si{flex:1;padding:10px 6px;background:rgba(255,255,255,.08);border-radius:12px}
+.si .sv{font-size:20px;font-weight:700;color:rgba(255,255,255,.95)}
+.si .sl{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px}
+.cw{position:relative;width:200px;height:200px;margin:0 auto 20px}
+.c{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(102,126,234,.3),rgba(118,75,162,.15));border:3px solid rgba(102,126,234,.4);display:flex;align-items:center;justify-content:center;transition:transform 4s ease-in-out,box-shadow 4s ease-in-out;transform:scale(.6);box-shadow:0 0 30px rgba(102,126,234,.1)}
+.c.i{transform:scale(1);box-shadow:0 0 60px rgba(102,126,234,.4),0 0 120px rgba(118,75,162,.2);border-color:rgba(102,126,234,.7)}
+.c.h{transform:scale(1);box-shadow:0 0 40px rgba(102,126,234,.3);border-color:rgba(118,75,162,.6)}
+.c.o{transform:scale(.6);box-shadow:0 0 20px rgba(102,126,234,.15);border-color:rgba(102,126,234,.3)}
+.ct{font-size:18px;font-weight:700;color:rgba(255,255,255,.9)}
+.tm{font-size:38px;font-weight:200;margin-bottom:4px}
+.tm small{font-size:14px;color:rgba(255,255,255,.5)}
+.lb{font-size:20px;font-weight:700;margin-bottom:16px;min-height:28px;color:rgba(255,255,255,.8)}
+.md{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.m{padding:8px 16px;border-radius:20px;border:2px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.7);font-size:13px;cursor:pointer;transition:all .3s}
+.m.on{background:rgba(102,126,234,.3);border-color:rgba(102,126,234,.6);color:#fff}
+.m:active{transform:scale(.95)}
+.bn{padding:12px 32px;border:none;border-radius:25px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s}
+.bn:active{transform:scale(.95)}
+.bg{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.br{background:rgba(255,255,255,.15);color:rgba(255,255,255,.8)}
+.nf{margin-top:20px;padding:14px;background:rgba(255,255,255,.06);border-radius:12px;font-size:12px;color:rgba(255,255,255,.5);line-height:1.8}
+.nf b{color:rgba(255,255,255,.7)}
+.tip{margin-top:14px;padding:12px 14px;background:rgba(255,200,50,.08);border-left:3px solid rgba(255,200,50,.4);border-radius:0 10px 10px 0;font-size:11px;color:rgba(255,255,255,.5);line-height:1.7;text-align:left}
+.tip b{color:rgba(255,200,50,.7)}
+.ft{text-align:center;color:rgba(255,255,255,.3);font-size:11px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="t">慢下来</div>
+<div class="s">跟着节奏，好好呼吸</div>
+<div class="st">
+<div class="si"><div class="sv" id="dT">0</div><div class="sl">今日次数</div></div>
+<div class="si"><div class="sv" id="dS">0</div><div class="sl">连续天数</div></div>
+<div class="si"><div class="sv" id="dA">0</div><div class="sl">累计次数</div></div>
+</div>
+<div class="tm" id="tm">0<small>次</small></div>
+<div class="lb" id="lb">选择模式，点击开始</div>
+<div class="cw"><div class="c" id="cr"><span class="ct" id="ct">准备好</span></div></div>
+<div class="md" id="md">
+<button class="m on" onclick="sm(0)">4-7-8 助眠</button>
+<button class="m" onclick="sm(1)">4-4-4 平静</button>
+<button class="m" onclick="sm(2)">箱式呼吸</button>
+</div>
+<button class="bn bg" id="go" onclick="tg()">开始</button>
+<div class="nf"><b>4-7-8 助眠</b>：吸气4秒→屏气7秒→呼气8秒，适合睡前放松<br><b>4-4-4 平静</b>：等长呼吸，快速平复情绪<br><b>箱式呼吸</b>：吸4→屏4→呼4→屏4，海豹突击队同款</div>
+<div class="tip">💡 <b>研究表明</b>：每天练习5-10分钟即可有效缓解焦虑、改善睡眠。斯坦福大学研究发现，每天5分钟的呼吸练习比正念冥想效果更佳。</div>
+</div>
+<script>
+var M=[{p:[{t:4000,l:'吸气',c:'i'},{t:7000,l:'屏气',c:'h'},{t:8000,l:'呼气',c:'o'}]},{p:[{t:4000,l:'吸气',c:'i'},{t:4000,l:'屏气',c:'h'},{t:4000,l:'呼气',c:'o'}]},{p:[{t:4000,l:'吸气',c:'i'},{t:4000,l:'屏气',c:'h'},{t:4000,l:'呼气',c:'o'},{t:4000,l:'屏气',c:'h'}]}];
+var ci=0,run=false,pi=0,to=null,cy=0,pt=null,ax=null;
+var $=function(id){return document.getElementById(id)};
+function ldR(){try{var s=localStorage.getItem('br');if(s)return JSON.parse(s)}catch(e){}return{td:0,ts:0,st:0,ld:''}}
+function svR(d){try{localStorage.setItem('br',JSON.stringify(d))}catch(e){}}
+function upR(){var d=ldR();var t=new Date().toDateString();if(d.ld!==t){var y=new Date(Date.now()-864e5).toDateString();if(d.ld===y){d.ts++}else{d.ts=d.ld===''?1:0}d.td=0;d.ld=t}d.td+=cy;d.st+=cy;svR(d);$('dT').textContent=d.td;$('dS').textContent=d.ts+(d.ld===new Date().toDateString()?1:0);$('dA').textContent=d.st}
+function initAudio(){if(!ax)ax=new(window.AudioContext||window.webkitAudioContext)()}
+function beep(type){initAudio();var now=ax.currentTime,osc=ax.createOscillator(),g=ax.createGain();osc.type='sine';osc.connect(g);g.connect(ax.destination);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(0.25,now+0.05);g.gain.linearRampToValueAtTime(0.15,now+0.6);g.gain.linearRampToValueAtTime(0,now+0.8);if(type==='i'){osc.frequency.setValueAtTime(300,now);osc.frequency.linearRampToValueAtTime(520,now+0.7)}else if(type==='h'){osc.frequency.setValueAtTime(440,now);osc.frequency.linearRampToValueAtTime(440,now+0.7)}else{osc.frequency.setValueAtTime(520,now);osc.frequency.linearRampToValueAtTime(300,now+0.7)}osc.start(now);osc.stop(now+0.8)}
+function tick(){initAudio();var now=ax.currentTime,osc=ax.createOscillator(),g=ax.createGain();osc.type='sine';osc.frequency.value=880;osc.connect(g);g.connect(ax.destination);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(0.12,now+0.01);g.gain.linearRampToValueAtTime(0,now+0.08);osc.start(now);osc.stop(now+0.1)}
+function sm(i){if(run)return;ci=i;var b=$('md').children;for(var j=0;j<b.length;j++)b[j].className='m'+(j===i?' on':'')}
+function tg(){if(run)sp();else st()}
+function st(){run=true;cy=0;pi=0;$('go').textContent='停止';$('go').className='bn br';var b=$('md').children;for(var j=0;j<b.length;j++)b[j].style.opacity='.4';$('tm').innerHTML='0<small>次</small>';rp()}
+function sp(){run=false;if(to)clearTimeout(to);if(pt)clearInterval(pt);$('cr').className='c';$('ct').textContent='准备好';$('lb').textContent='选择模式，点击开始';$('go').textContent='开始';$('go').className='bn bg';var b=$('md').children;for(var j=0;j<b.length;j++)b[j].style.opacity='1';if(cy>0)upR()}
+function rp(){if(!run)return;var m=M[ci].p,p=m[pi];$('cr').className='c '+p.c;$('lb').textContent=p.l+'...';beep(p.c);var s=Date.now(),lastSec=-1;if(pt)clearInterval(pt);pt=setInterval(function(){var r=Math.max(0,Math.ceil((p.t-(Date.now()-s))/1000));$('ct').textContent=p.l+' '+r;if(r!==lastSec){lastSec=r;if(r>0)tick()}},200);to=setTimeout(function(){if(!run)return;if(pi===m.length-1){cy++;$('tm').innerHTML=cy+'<small>次</small>';pi=0}else pi++;rp()},p.t)}
+(function(){var d=ldR();var t=new Date().toDateString();var streak=d.ts;var y=new Date(Date.now()-864e5).toDateString();if(d.ld===y)streak++;else if(d.ld!==t)streak=d.ld===''?1:0;$('dT').textContent=d.ld===t?d.td:0;$('dS').textContent=streak;$('dA').textContent=d.st})();
+</script>
+</body>
+</html>

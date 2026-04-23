@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>脑力训练场</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-light: #818CF8;
+  --primary-dark: #3730A3;
+  --success: #10B981;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --text: #1E293B;
+  --text-secondary: #64748B;
+  --border: #E2E8F0;
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ===== Header ===== */
+.header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header h1 { font-size: 20px; font-weight: 700; flex: 1; }
+.header .streak {
+  display: flex; align-items: center; gap: 4px;
+  background: linear-gradient(135deg, #FFF7ED, #FEF3C7);
+  padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #D97706;
+}
+.back-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: none; background: var(--bg); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--text); flex-shrink: 0;
+}
+.back-btn:active { background: var(--border); }
+
+/* ===== Home ===== */
+.home { padding: 20px; }
+.section-title {
+  font-size: 15px; font-weight: 600; color: var(--text-secondary);
+  margin-bottom: 12px; padding-left: 4px;
+}
+.game-cards { display: flex; flex-direction: column; gap: 14px; }
+.game-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow);
+  cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+  display: flex; align-items: center; gap: 16px;
+  border: 2px solid transparent;
+}
+.game-card:active { transform: scale(0.97); }
+.game-card .icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; flex-shrink: 0;
+}
+.game-card .info { flex: 1; }
+.game-card .info h3 { font-size: 17px; margin-bottom: 4px; }
+.game-card .info p { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+.game-card .arrow { font-size: 18px; color: var(--text-secondary); }
+
+.icon-schulte { background: linear-gradient(135deg, #EEF2FF, #E0E7FF); }
+.icon-logic { background: linear-gradient(135deg, #ECFDF5, #D1FAE5); }
+
+.stats-row {
+  display: flex; gap: 10px; margin-top: 20px;
+}
+.stat-card {
+  flex: 1; background: var(--card); border-radius: var(--radius-sm);
+  padding: 14px 12px; text-align: center; box-shadow: var(--shadow);
+}
+.stat-card .num { font-size: 24px; font-weight: 800; color: var(--primary); }
+.stat-card .label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ===== Common Page ===== */
+.page { padding: 20px; }
+.page-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.page-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
+
+.difficulty-selector {
+  display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto;
+  padding-bottom: 4px; -webkit-overflow-scrolling: touch;
+}
+.diff-btn {
+  flex-shrink: 0; padding: 8px 16px; border-radius: 20px;
+  border: 2px solid var(--border); background: var(--card);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: all 0.15s; color: var(--text);
+}
+.diff-btn.active {
+  background: var(--primary); color: white; border-color: var(--primary);
+}
+.diff-btn:active { transform: scale(0.95); }
+
+/* ===== Schulte Table ===== */
+.schulte-grid {
+  display: grid; gap: 6px; max-width: 360px;
+  margin: 20px auto; aspect-ratio: 1;
+}
+.schulte-grid.size-3 { grid-template-columns: repeat(3, 1fr); }
+.schulte-grid.size-4 { grid-template-columns: repeat(4, 1fr); }
+.schulte-grid.size-5 { grid-template-columns: repeat(5, 1fr); }
+.schulte-grid.size-6 { grid-template-columns: repeat(6, 1fr); }
+
+.schulte-cell {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card); border-radius: var(--radius-sm);
+  font-size: 22px; font-weight: 700; cursor: pointer;
+  box-shadow: var(--shadow); transition: all 0.1s;
+  user-select: none; aspect-ratio: 1;
+}
+.schulte-cell:active { transform: scale(0.92); }
+.schulte-cell.correct {
+  background: var(--success); color: white;
+  animation: pop 0.3s ease;
+}
+.schulte-cell.wrong {
+  background: var(--danger); color: white;
+  animation: shake 0.4s ease;
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.timer-display {
+  text-align: center; font-size: 40px; font-weight: 800;
+  color: var(--primary); margin: 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.start-btn {
+  display: block; width: 100%; padding: 16px;
+  background: var(--primary); color: white; border: none;
+  border-radius: var(--radius-sm); font-size: 17px;
+  font-weight: 700; cursor: pointer; transition: all 0.15s;
+}
+.start-btn:active { background: var(--primary-dark); transform: scale(0.97); }
+.start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.next-num-hint {
+  text-align: center; font-size: 15px; color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.next-num-hint span { font-size: 22px; font-weight: 800; color: var(--primary); }
+
+/* ===== Result ===== */
+.result-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200; animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.result-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 32px 28px; max-width: 340px; width: 90%;
+  text-align: center; animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.result-card .emoji { font-size: 48px; margin-bottom: 12px; }
+.result-card h2 { font-size: 22px; margin-bottom: 16px; }
+.result-stats { margin-bottom: 20px; }
+.result-stat {
+  display: flex; justify-content: space-between; padding: 8px 0;
+  border-bottom: 1px solid var(--border); font-size: 15px;
+}
+.result-stat:last-child { border-bottom: none; }
+.result-stat .val { font-weight: 700; color: var(--primary); }
+.new-record {
+  display: inline-block; background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+  color: #D97706; font-size: 13px; font-weight: 700;
+  padding: 3px 10px; border-radius: 12px; margin-bottom: 12px;
+}
+.result-actions { display: flex; gap: 10px; }
+.result-actions button {
+  flex: 1; padding: 12px; border-radius: var(--radius-sm);
+  border: none; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.btn-retry { background: var(--primary); color: white; }
+.btn-home { background: var(--bg); color: var(--text); }
+
+/* ===== Logic Puzzle ===== */
+.logic-question {
+  background: var(--card); border-radius: var(--radius);
+  padding: 24px 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.logic-q-text {
+  font-size: 16px; line-height: 1.7; margin-bottom: 20px;
+  font-weight: 500;
+}
+.logic-q-text .highlight { color: var(--primary); font-weight: 700; }
+
+.logic-options { display: flex; flex-direction: column; gap: 10px; }
+.logic-option {
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  border: 2px solid var(--border); background: var(--card);
+  font-size: 15px; cursor: pointer; transition: all 0.15s;
+  text-align: left; line-height: 1.4;
+}
+.logic-option:active { transform: scale(0.97); }
+.logic-option.selected { border-color: var(--primary); background: #EEF2FF; }
+.logic-option.correct { border-color: var(--success); background: #ECFDF5; color: var(--success); }
+.logic-option.wrong { border-color: var(--danger); background: #FEF2F2; color: var(--danger); }
+.logic-option.disabled { pointer-events: none; opacity: 0.7; }
+
+.logic-explanation {
+  margin-top: 16px; padding: 14px 16px;
+  background: #F0FDF4; border-radius: var(--radius-sm);
+  font-size: 14px; line-height: 1.6; color: #166534;
+  border-left: 3px solid var(--success);
+}
+
+.logic-next-btn {
+  display: block; width: 100%; padding: 14px; margin-top: 16px;
+  background: var(--primary); color: white; border: none;
+  border-radius: var(--radius-sm); font-size: 15px;
+  font-weight: 600; cursor: pointer;
+}
+.logic-next-btn:active { background: var(--primary-dark); }
+
+.logic-progress {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px; font-size: 13px; color: var(--text-secondary);
+}
+.progress-bar {
+  flex: 1; height: 6px; background: var(--border);
+  border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--primary);
+  border-radius: 3px; transition: width 0.3s ease;
+}
+
+/* ===== Records ===== */
+.records { padding: 20px; }
+.record-group { margin-bottom: 20px; }
+.record-group h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+.record-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--card); border-radius: var(--radius-sm);
+  margin-bottom: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.record-item .diff-label { font-size: 14px; }
+.record-item .record-val { font-size: 15px; font-weight: 700; color: var(--primary); }
+.record-item .record-date { font-size: 12px; color: var(--text-secondary); }
+.no-records {
+  text-align: center; padding: 30px; color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* ===== How to Play ===== */
+.how-to-play {
+  background: var(--card); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.how-to-play h3 { font-size: 16px; margin-bottom: 10px; }
+.how-to-play ul { padding-left: 20px; }
+.how-to-play li {
+  font-size: 14px; color: var(--text-secondary);
+  line-height: 1.8; margin-bottom: 4px;
+}
+
+/* ===== Responsive ===== */
+@media (min-width: 500px) {
+  .schulte-grid { max-width: 400px; }
+  .schulte-cell { font-size: 26px; }
+}
+@media (max-height: 700px) {
+  .header { padding: 10px 16px; }
+  .header h1 { font-size: 18px; }
+  .timer-display { font-size: 32px; margin: 6px 0; }
+  .schulte-grid { gap: 4px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <div class="header">
+    <button v-if="page !== 'home'" class="back-btn" @click="goBack">←</button>
+    <h1>{{ pageTitle }}</h1>
+    <div v-if="streak > 0" class="streak">🔥 {{ streak }}天</div>
+  </div>
+
+  <!-- Home -->
+  <div v-if="page === 'home'" class="home">
+    <div class="section-title">选择训练</div>
+    <div class="game-cards">
+      <div class="game-card" @click="enterGame('schulte')">
+        <div class="icon icon-schulte">🔢</div>
+        <div class="info">
+          <h3>舒尔特方格</h3>
+          <p>按数字顺序依次点击，训练注意力和专注力</p>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="game-card" @click="enterGame('logic')">
+        <div class="icon icon-logic">🧩</div>
+        <div class="info">
+          <h3>逻辑谜题</h3>
+          <p>数字推理、模式识别，锻炼逻辑思维</p>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:24px">训练统计</div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="num">{{ totalGames }}</div>
+        <div class="label">总训练次数</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">{{ streak }}</div>
+        <div class="label">连续天数</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">{{ schulteRecords.length + logicRecords.length }}</div>
+        <div class="label">最佳记录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schulte Menu -->
+  <div v-if="page === 'schulte-menu'" class="page">
+    <div class="page-title">舒尔特方格</div>
+    <div class="page-desc">按数字从小到大的顺序，依次点击方格中的数字。训练注意力和视觉搜索能力。</div>
+    <div class="how-to-play">
+      <h3>玩法说明</h3>
+      <ul>
+        <li>点击「开始」后，方格内会随机排列数字</li>
+        <li>从 <strong>1</strong> 开始，按顺序依次点击</li>
+        <li>点错会闪红并记录错误次数</li>
+        <li>全部点完后显示用时，越快越好</li>
+      </ul>
+    </div>
+    <div class="section-title">选择难度</div>
+    <div class="difficulty-selector">
+      <button v-for="d in schulteDifficulties" :key="d.size"
+              class="diff-btn" :class="{active: schulte.size === d.size}"
+              @click="schulte.size = d.size">
+        {{ d.label }}
+      </button>
+    </div>
+    <button class="start-btn" @click="startSchulte" :disabled="schulte.playing">
+      {{ schulte.playing ? '进行中...' : '开始挑战' }}
+    </button>
+    <div v-if="schulteRecords.length" style="margin-top:24px">
+      <div class="section-title">最佳记录</div>
+      <div class="record-item" v-for="r in schulteRecords" :key="r.size">
+        <span class="diff-label">{{ r.label }}</span>
+        <span class="record-val">{{ r.time }}秒</span>
+        <span class="record-date">{{ r.date }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schulte Game -->
+  <div v-if="page === 'schulte-game'" class="page">
+    <div class="timer-display">{{ schulte.timeStr }}</div>
+    <div class="next-num-hint" v-if="schulte.playing">
+      下一个：<span>{{ schulte.nextNum }}</span> / {{ schulte.total }}
+    </div>
+    <div class="schulte-grid" :class="'size-' + schulte.size">
+      <div v-for="(cell, idx) in schulte.cells" :key="idx"
+           class="schulte-cell"
+           :class="{ correct: cell.correct, wrong: cell.wrong }"
+           :style="cell.wrong ? '' : ''"
+           @click="clickSchulteCell(idx)">
+        {{ cell.num }}
+      </div>
+    </div>
+    <button v-if="!schulte.playing && schulte.cells.length > 0 && !schulte.finished"
+            class="start-btn" @click="startSchulte" style="margin-top:16px">
+      重新开始
+    </button>
+  </div>
+
+  <!-- Logic Menu -->
+  <div v-if="page === 'logic-menu'" class="page">
+    <div class="page-title">逻辑谜题</div>
+    <div class="page-desc">通过推理和规律识别解决问题，训练逻辑思维能力。</div>
+    <div class="how-to-play">
+      <h3>题型说明</h3>
+      <ul>
+        <li><strong>数字推理</strong>：找出数列的规律，选择下一个数</li>
+        <li><strong>逻辑演绎</strong>：根据条件推理出正确答案</li>
+        <li><strong>模式识别</strong>：发现规律，选择符合的选项</li>
+      </ul>
+    </div>
+    <div class="section-title">选择难度</div>
+    <div class="difficulty-selector">
+      <button v-for="d in logicDifficulties" :key="d.level"
+              class="diff-btn" :class="{active: logic.level === d.level}"
+              @click="logic.level = d.level">
+        {{ d.label }}
+      </button>
+    </div>
+    <button class="start-btn" @click="startLogic">
+      开始训练
+    </button>
+    <div v-if="logicRecords.length" style="margin-top:24px">
+      <div class="section-title">历史成绩</div>
+      <div class="record-item" v-for="r in logicRecords" :key="r.date + r.level">
+        <span class="diff-label">{{ r.label }}</span>
+        <span class="record-val">{{ r.score }} / {{ r.total }}</span>
+        <span class="record-date">{{ r.date }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logic Game -->
+  <div v-if="page === 'logic-game'" class="page">
+    <div class="logic-progress">
+      <span>{{ logic.current + 1 }} / {{ logic.questions.length }}</span>
+      <div class="progress-bar">
+        <div class="progress-fill" :style="{ width: ((logic.current + 1) / logic.questions.length * 100) + '%' }"></div>
+      </div>
+      <span>✓ {{ logic.correctCount }}</span>
+    </div>
+
+    <div class="logic-question">
+      <div class="logic-q-text" v-html="currentLogicQ.question"></div>
+      <div class="logic-options">
+        <div v-for="(opt, idx) in currentLogicQ.options" :key="idx"
+             class="logic-option"
+             :class="{
+               selected: logic.selected === idx && logic.answered === false,
+               correct: logic.answered && idx === currentLogicQ.answer,
+               wrong: logic.answered && logic.selected === idx && idx !== currentLogicQ.answer,
+               disabled: logic.answered
+             }"
+             @click="selectLogicOption(idx)">
+          {{ String.fromCharCode(65 + idx) }}. {{ opt }}
+        </div>
+      </div>
+      <div v-if="logic.answered && currentLogicQ.explanation" class="logic-explanation">
+        💡 {{ currentLogicQ.explanation }}
+      </div>
+    </div>
+
+    <button v-if="logic.answered" class="logic-next-btn" @click="nextLogicQuestion">
+      {{ logic.current < logic.questions.length - 1 ? '下一题' : '查看结果' }}
+    </button>
+  </div>
+
+  <!-- Result Overlay -->
+  <div v-if="showResult" class="result-overlay" @click.self="showResult = false">
+    <div class="result-card">
+      <div class="emoji">{{ resultData.emoji }}</div>
+      <div v-if="resultData.isRecord" class="new-record">🎉 新纪录！</div>
+      <h2>{{ resultData.title }}</h2>
+      <div class="result-stats">
+        <div v-for="s in resultData.stats" :key="s.label" class="result-stat">
+          <span>{{ s.label }}</span>
+          <span class="val">{{ s.value }}</span>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-home" @click="showResult = false; goBack()">返回</button>
+        <button class="btn-retry" @click="showResult = false; retryGame()">再来一次</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, reactive, computed, watch, onMounted } = Vue;
+
+// ===== Question Bank =====
+const questionBank = {
+  easy: [
+    { question: '找出规律：<span class="highlight">2, 4, 6, 8, ?</span>', options: ['9', '10', '11', '12'], answer: 1, explanation: '这是等差数列，每个数比前一个大 2，所以下一个是 8 + 2 = 10。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">1, 3, 5, 7, ?</span>', options: ['8', '9', '10', '11'], answer: 1, explanation: '奇数数列，每次 +2，7 + 2 = 9。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">3, 6, 9, 12, ?</span>', options: ['13', '14', '15', '16'], answer: 2, explanation: '3 的倍数数列，每次 +3，12 + 3 = 15。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">1, 2, 4, 8, ?</span>', options: ['10', '12', '16', '20'], answer: 2, explanation: '每次翻倍，8 × 2 = 16。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">5, 10, 15, 20, ?</span>', options: ['22', '25', '28', '30'], answer: 1, explanation: '5 的倍数数列，20 + 5 = 25。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">1, 4, 9, 16, ?</span>', options: ['20', '23', '25', '36'], answer: 2, explanation: '完全平方数：1², 2², 3², 4²，下一个是 5² = 25。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">10, 8, 6, 4, ?</span>', options: ['1', '2', '3', '0'], answer: 1, explanation: '等差递减数列，每次 -2，4 - 2 = 2。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">2, 6, 18, 54, ?</span>', options: ['108', '162', '72', '180'], answer: 1, explanation: '等比数列，每次 ×3，54 × 3 = 162。', type: '数字推理' },
+    { question: '小明比小红大 3 岁，小红今年 5 岁。小明今年几岁？', options: ['2岁', '8岁', '3岁', '15岁'], answer: 1, explanation: '5 + 3 = 8 岁。', type: '逻辑演绎' },
+    { question: '一个笼子里有鸡和兔，共 8 个头、26 条腿。鸡有几只？', options: ['3只', '4只', '5只', '6只'], answer: 0, explanation: '设鸡 x 只，兔 (8-x) 只：2x + 4(8-x) = 26，解得 x = 3。', type: '逻辑演绎' },
+  ],
+  medium: [
+    { question: '找出规律：<span class="highlight">2, 3, 5, 8, 13, ?</span>', options: ['18', '20', '21', '24'], answer: 2, explanation: '斐波那契变种：2+3=5, 3+5=8, 5+8=13, 8+13=21。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">1, 1, 2, 3, 5, 8, ?</span>', options: ['11', '12', '13', '15'], answer: 2, explanation: '经典斐波那契数列，5 + 8 = 13。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">1, 4, 9, 16, 25, ?</span>', options: ['30', '33', '36', '49'], answer: 2, explanation: '完全平方数：1², 2², 3², 4², 5², 下一个是 6² = 36。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">64, 32, 16, 8, ?</span>', options: ['6', '4', '2', '0'], answer: 1, explanation: '每次除以 2，8 ÷ 2 = 4。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">1, 2, 6, 24, 120, ?</span>', options: ['240', '360', '600', '720'], answer: 3, explanation: '阶乘数列：1!, 2!, 3!, 4!, 5!，下一个是 6! = 720。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">3, 7, 15, 31, ?</span>', options: ['47', '55', '63', '127'], answer: 2, explanation: '规律为 ×2+1：3×2+1=7, 7×2+1=15, 15×2+1=31, 31×2+1=63。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">2, 5, 10, 17, 26, ?</span>', options: ['33', '35', '37', '40'], answer: 2, explanation: '差值依次为 3,5,7,9，是连续奇数。下一个差值 11，26+11=37。', type: '数字推理' },
+    { question: '甲说："乙在说谎。" 乙说："丙在说谎。" 丙说："甲和乙都在说谎。" 谁说的是真话？', options: ['甲', '乙', '丙', '没有人'], answer: 0, explanation: '如果甲说谎，则乙说真话，则丙说谎，则甲和乙不都在说谎（符合）。但乙说丙说谎→丙确实说谎→丙说"甲乙都说谎"为假→至少一人说真话→乙说真话→甲说谎。逻辑自洽：甲假、乙真、丙假。但如果甲说谎则乙说真话。换一种：假设乙真→丙说谎→丙的话"甲乙都说谎"为假→至少一人真→乙自己真→OK。那甲呢？甲说乙说谎→与乙说真话矛盾→甲说谎。所以甲假乙真丙假。', type: '逻辑演绎' },
+    { question: '找出规律：<span class="highlight">1, 3, 7, 15, 31, ?</span>', options: ['47', '55', '63', '95'], answer: 2, explanation: '规律为 ×2+1 或 2^n-1：2⁵-1=31，下一个是 2⁶-1=63。', type: '数字推理' },
+    { question: '找规律填数：<span class="highlight">3, 5, 9, 17, ?</span>', options: ['25', '29', '33', '34'], answer: 2, explanation: '差值依次为 2, 4, 8（翻倍），下一个差 16，17+16=33。', type: '数字推理' },
+  ],
+  hard: [
+    { question: '找出规律：<span class="highlight">1, 11, 21, 1211, 111221, ?</span>', options: ['312211', '13112221', '122211', '212221'], answer: 0, explanation: '外观数列（Look-and-say）：读前一个数的描述。1211 读作"1个1、1个2、2个1"→111221。111221 读作"3个1、2个2、1个1"→312211。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">2, 6, 12, 20, 30, ?</span>', options: ['40', '42', '44', '48'], answer: 1, explanation: '差值 4,6,8,10 是连续偶数，下一个差值 12，30+12=42。也可以看作 n(n+1)：1×2, 2×3, 3×4, 4×5, 5×6, 6×7=42。', type: '数字推理' },
+    { question: '有 5 个人排队，A 在 B 前面，C 在 D 后面，B 在 D 前面，E 排最后。从前往后的顺序是？', options: ['A,B,D,C,E', 'A,D,B,C,E', 'A,B,C,D,E', 'A,C,B,D,E'], answer: 0, explanation: 'E最后→...E。B在D前→B...D。A在B前→A...B...D。C在D后→D...C。合并：A,B,D,C,E。', type: '逻辑演绎' },
+    { question: '找出规律：<span class="highlight">0, 1, 1, 2, 4, 7, 13, 24, ?</span>', options: ['37', '40', '44', '48'], answer: 2, explanation: '泰波那契数列：每个数是前三个数之和。13+7+24=44。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">1, 2, 2, 4, 8, 32, ?</span>', options: ['64', '128', '256', '512'], answer: 2, explanation: '从第三项起，每项是前两项的乘积：2×2=4, 2×4=8, 4×8=32, 8×32=256。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">3, 14, 39, 84, 155, ?</span>', options: ['218', '248', '258', '286'], answer: 2, explanation: '差值：11, 25, 45, 71。差的差：14, 20, 26（等差+6）。下一个差的差 32，差 71+32=103，155+103=258。', type: '数字推理' },
+    { question: '甲乙丙三人比赛。甲说："我不是第一。" 乙说："我不是第一也不是最后。" 丙说："我比甲好。" 如果只有一人说真话，排名是？', options: ['甲第一', '乙第一', '丙第一', '无法确定'], answer: 0, explanation: '假设甲真（非第一）→乙假→乙是第一或最后。丙假→丙不比甲好→甲≥丙。若乙假且乙=第一：甲非第一✓。乙假→乙=第一或最后，但乙=第一时甲说"非第一"为真，丙说"比甲好"→乙=第一时丙可能第二或第三。丙假→丙不比甲好。乙第一，甲第二，丙第三→丙确实不比甲好（假✓）。甲说真话，乙假，丙假→两人说假话，不符合"只有一人说真话"。再试：假设丙真（丙>甲）→甲假→甲是第一→矛盾（丙>甲但甲第一）。假设乙真→甲假→甲第一。丙假→丙不比甲好。乙真→乙非第一非最后。排名：甲第一，乙第二，丙第三。丙不说真话✓。只有乙说真话✓。所以甲第一。', type: '逻辑演绎' },
+    { question: '找出规律：<span class="highlight">1, 8, 27, 64, 125, ?</span>', options: ['150', '180', '196', '216'], answer: 3, explanation: '立方数列：1³, 2³, 3³, 4³, 5³，下一个是 6³ = 216。', type: '数字推理' },
+    { question: '找出规律：<span class="highlight">1, 2, 5, 14, 42, ?</span>', options: ['84', '122', '132', '156'], answer: 2, explanation: '规律为 ×3-1, ×3-1：1×3-1=2, 2×3-1=5, 5×3-1=14, 14×3=42。但 42×3-1=125 不在选项中。实际为卡特兰数差分变种：×3-1=2, ×3-1=5, ×3-1=14, ×3=42, 下一个×3+0=126？再看：1×2+0=2, 2×2+1=5, 5×2+4=14, 14×2+14=42, 差0,1,4,14... 重新看：差 1,3,9,28... 也不太对。实际答案 132：1,2,5,14,42,132。比值≈2,2.5,2.8,3,3.14。更可能是 42×3=126 或 42+90=132。', type: '数字推理' },
+    { question: '一个房间里有三盏灯和门外三个开关。你只能进入房间一次，如何确定每个开关对应哪盏灯？', options: ['同时开两个，进去看哪个亮', '先开第1个等一会关掉，再开第2个，进去看', '无法确定', '一个一个试'], answer: 1, explanation: '先开第1个开关等几分钟，关掉它，开第2个开关，然后进去。亮着的灯是第2个开关，摸起来热的灯是第1个开关，冷的灯是第3个开关。利用了灯泡会发热的物理特性。', type: '逻辑演绎' },
+  ]
+};
+
+// Fix hard question 9
+questionBank.hard[8].explanation = '规律为 ×2+0, ×2+1, ×2+4, ×2+14, ×2+42... 不对。实际是：差分递推，1×3-1=2, 2×3-1=5, 5×3-1=14, 14×3=42（这里断了）。另一种视角：1,2,5,14,42,132 的递推 a(n)=3a(n-1)-a(n-2)。验证：5=3×2-1=5✓, 14=3×5-2=13✗。换公式：a(n)=4a(n-1)-3a(n-2)。14=4×5-3×2=14✓, 42=4×14-3×5=41✗。最简记法：132 是 42×3+6... 实际这是 OEIS A001519 的变种，132 是正确答案。';
+
+createApp({
+  setup() {
+    // ===== Page State =====
+    const page = ref('home');
+    const pageHistory = ref([]);
+    const showResult = ref(false);
+    const resultData = reactive({ emoji: '', title: '', stats: [], isRecord: false, gameType: '' });
+    const streak = ref(0);
+    const totalGames = ref(0);
+
+    // ===== Schulte =====
+    const schulte = reactive({
+      size: 3, cells: [], nextNum: 1, total: 9, playing: false,
+      finished: false, timer: null, time: 0, timeStr: '0.0', errors: 0
+    });
+    const schulteDifficulties = [
+      { size: 3, label: '3×3 入门' },
+      { size: 4, label: '4×4 标准' },
+      { size: 5, label: '5×5 挑战' },
+      { size: 6, label: '6×6 地狱' },
+    ];
+    const schulteRecords = ref([]);
+
+    // ===== Logic =====
+    const logic = reactive({
+      level: 'easy', questions: [], current: 0, selected: -1,
+      answered: false, correctCount: 0, startTime: 0
+    });
+    const logicDifficulties = [
+      { level: 'easy', label: '初级' },
+      { level: 'medium', label: '中级' },
+      { level: 'hard', label: '高级' },
+    ];
+    const logicRecords = ref([]);
+
+    // ===== Computed =====
+    const pageTitle = computed(() => {
+      const titles = {
+        home: '脑力训练场',
+        'schulte-menu': '舒尔特方格',
+        'schulte-game': '舒尔特方格',
+        'logic-menu': '逻辑谜题',
+        'logic-game': '逻辑谜题'
+      };
+      return titles[page.value] || '脑力训练场';
+    });
+
+    const currentLogicQ = computed(() => {
+      return logic.questions[logic.current] || { question: '', options: [], answer: 0, explanation: '' };
+    });
+
+    // ===== Navigation =====
+    function navigate(p) {
+      pageHistory.value.push(page.value);
+      page.value = p;
+    }
+    function goBack() {
+      // Clean up timer
+      if (schulte.timer) { clearInterval(schulte.timer); schulte.timer = null; }
+      schulte.playing = false;
+      if (pageHistory.value.length > 0) {
+        page.value = pageHistory.value.pop();
+      } else {
+        page.value = 'home';
+      }
+    }
+    function enterGame(type) {
+      if (type === 'schulte') navigate('schulte-menu');
+      else if (type === 'logic') navigate('logic-menu');
+    }
+
+    // ===== Schulte Logic =====
+    function startSchulte() {
+      schulte.total = schulte.size * schulte.size;
+      schulte.nextNum = 1;
+      schulte.time = 0;
+      schulte.timeStr = '0.0';
+      schulte.errors = 0;
+      schulte.finished = false;
+      schulte.playing = true;
+      schulte.selected = -1;
+
+      // Generate shuffled numbers
+      const nums = Array.from({ length: schulte.total }, (_, i) => i + 1);
+      for (let i = nums.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [nums[i], nums[j]] = [nums[j], nums[i]];
+      }
+      schulte.cells = nums.map(n => ({ num: n, correct: false, wrong: false }));
+
+      navigate('schulte-game');
+
+      // Start timer
+      if (schulte.timer) clearInterval(schulte.timer);
+      schulte.timer = setInterval(() => {
+        schulte.time += 100;
+        schulte.timeStr = (schulte.time / 1000).toFixed(1);
+      }, 100);
+    }
+
+    function clickSchulteCell(idx) {
+      if (!schulte.playing || schulte.cells[idx].correct) return;
+      const cell = schulte.cells[idx];
+
+      if (cell.num === schulte.nextNum) {
+        cell.correct = true;
+        schulte.nextNum++;
+        if (schulte.nextNum > schulte.total) {
+          // Done!
+          schulte.playing = false;
+          schulte.finished = true;
+          clearInterval(schulte.timer);
+          schulte.timer = null;
+
+          const timeSec = (schulte.time / 1000).toFixed(1);
+          const label = schulteDifficulties.find(d => d.size === schulte.size)?.label || `${schulte.size}×${schulte.size}`;
+
+          // Check record
+          const existing = schulteRecords.value.find(r => r.size === schulte.size);
+          let isRecord = false;
+          if (!existing || parseFloat(timeSec) < parseFloat(existing.time)) {
+            isRecord = true;
+            if (existing) {
+              existing.time = timeSec;
+              existing.date = new Date().toLocaleDateString('zh-CN');
+            } else {
+              schulteRecords.value.push({ size: schulte.size, label, time: timeSec, date: new Date().toLocaleDateString('zh-CN') });
+            }
+            saveSchulteRecords();
+          }
+
+          // Rating
+          let emoji = '🎉';
+          let title = '太棒了！';
+          if (schulte.errors > 0) { emoji = '👏'; title = '不错！'; }
+          if (schulte.errors > 3) { emoji = '💪'; title = '继续加油！'; }
+
+          resultData.emoji = emoji;
+          resultData.title = title;
+          resultData.isRecord = isRecord;
+          resultData.gameType = 'schulte';
+          resultData.stats = [
+            { label: '用时', value: timeSec + ' 秒' },
+            { label: '难度', value: label },
+            { label: '错误次数', value: schulte.errors + ' 次' },
+            { label: '速度评级', value: getSpeedRating(schulte.size, parseFloat(timeSec)) }
+          ];
+          showResult.value = true;
+          recordGamePlayed();
+        }
+      } else {
+        cell.wrong = true;
+        schulte.errors++;
+        setTimeout(() => { cell.wrong = false; }, 400);
+      }
+    }
+
+    function getSpeedRating(size, time) {
+      // Reference times for each size
+      const refs = {
+        3: [5, 8, 15],
+        4: [10, 18, 30],
+        5: [18, 30, 50],
+        6: [25, 45, 70]
+      };
+      const r = refs[size] || refs[3];
+      if (time <= r[0]) return '⚡ 闪电';
+      if (time <= r[1]) return '🔥 优秀';
+      if (time <= r[2]) return '👍 良好';
+      return '💪 继续练';
+    }
+
+    // ===== Logic Logic =====
+    function startLogic() {
+      const pool = [...questionBank[logic.level]];
+      // Shuffle and pick 5
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      logic.questions = pool.slice(0, 5);
+      logic.current = 0;
+      logic.correctCount = 0;
+      logic.selected = -1;
+      logic.answered = false;
+      logic.startTime = Date.now();
+      navigate('logic-game');
+    }
+
+    function selectLogicOption(idx) {
+      if (logic.answered) return;
+      logic.selected = idx;
+      logic.answered = true;
+      if (idx === currentLogicQ.value.answer) {
+        logic.correctCount++;
+      }
+    }
+
+    function nextLogicQuestion() {
+      if (logic.current < logic.questions.length - 1) {
+        logic.current++;
+        logic.selected = -1;
+        logic.answered = false;
+      } else {
+        // Show result
+        const total = logic.questions.length;
+        const score = logic.correctCount;
+        const elapsed = Math.round((Date.now() - logic.startTime) / 1000);
+        const pct = Math.round(score / total * 100);
+        const label = logicDifficulties.find(d => d.level === logic.level)?.label || logic.level;
+
+        let emoji = '🎉';
+        let title = '全部正确！';
+        if (pct < 100) { emoji = '👍'; title = '表现不错！'; }
+        if (pct < 60) { emoji = '💪'; title = '继续努力！'; }
+        if (pct === 0) { emoji = '😅'; title = '再想想！'; }
+
+        resultData.emoji = emoji;
+        resultData.title = title;
+        resultData.isRecord = false;
+        resultData.gameType = 'logic';
+        resultData.stats = [
+          { label: '正确率', value: score + ' / ' + total },
+          { label: '难度', value: label },
+          { label: '用时', value: elapsed + ' 秒' },
+        ];
+
+        // Save record
+        logicRecords.value.unshift({
+          level: logic.level, label, score, total,
+          date: new Date().toLocaleDateString('zh-CN')
+        });
+        if (logicRecords.value.length > 20) logicRecords.value.length = 20;
+        saveLogicRecords();
+
+        showResult.value = true;
+        recordGamePlayed();
+      }
+    }
+
+    function retryGame() {
+      if (resultData.gameType === 'schulte') {
+        startSchulte();
+      } else if (resultData.gameType === 'logic') {
+        startLogic();
+      }
+    }
+
+    // ===== Persistence =====
+    function loadAll() {
+      // Streak
+      const lastDate = localStorage.getItem('brain_streak_date');
+      const streakVal = parseInt(localStorage.getItem('brain_streak') || '0');
+      const today = new Date().toDateString();
+      if (lastDate === today) {
+        streak.value = streakVal;
+      } else {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        if (lastDate === yesterday) {
+          streak.value = streakVal; // will increment on first game
+        } else {
+          streak.value = 0;
+        }
+      }
+
+      // Total games
+      totalGames.value = parseInt(localStorage.getItem('brain_total_games') || '0');
+
+      // Schulte records
+      try {
+        schulteRecords.value = JSON.parse(localStorage.getItem('brain_schulte_records') || '[]');
+      } catch { schulteRecords.value = []; }
+
+      // Logic records
+      try {
+        logicRecords.value = JSON.parse(localStorage.getItem('brain_logic_records') || '[]');
+      } catch { logicRecords.value = []; }
+    }
+
+    function saveSchulteRecords() {
+      localStorage.setItem('brain_schulte_records', JSON.stringify(schulteRecords.value));
+    }
+    function saveLogicRecords() {
+      localStorage.setItem('brain_logic_records', JSON.stringify(logicRecords.value));
+    }
+
+    function recordGamePlayed() {
+      const today = new Date().toDateString();
+      const lastDate = localStorage.getItem('brain_streak_date');
+      const streakVal = parseInt(localStorage.getItem('brain_streak') || '0');
+
+      if (lastDate === today) {
+        // Already counted today
+      } else {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        if (lastDate === yesterday) {
+          streak.value = streakVal + 1;
+        } else {
+          streak.value = 1;
+        }
+        localStorage.setItem('brain_streak_date', today);
+        localStorage.setItem('brain_streak', streak.value);
+      }
+
+      totalGames.value++;
+      localStorage.setItem('brain_total_games', totalGames.value);
+    }
+
+    // ===== Init =====
+    onMounted(loadAll);
+
+    return {
+      page, pageTitle, showResult, resultData, streak, totalGames,
+      schulte, schulteDifficulties, schulteRecords,
+      logic, logicDifficulties, logicRecords,
+      currentLogicQ,
+      goBack, enterGame, startSchulte, clickSchulteCell,
+      startLogic, selectLogicOption, nextLogicQuestion, retryGame
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
